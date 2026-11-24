@@ -5,6 +5,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![MCP server](https://img.shields.io/badge/MCP-server-black)](docs/mcp.md)
 [![CI](https://github.com/thinkerwave-ai/thinkerwave/actions/workflows/ci.yml/badge.svg)](https://github.com/thinkerwave-ai/thinkerwave/actions/workflows/ci.yml)
+[![thinkerwave-ai/thinkerwave MCP server](https://glama.ai/mcp/servers/thinkerwave-ai/thinkerwave/badges/score.svg)](https://glama.ai/mcp/servers/thinkerwave-ai/thinkerwave)
 
 An autonomous research agent for problems without a single right answer — credit risk stress tests, pricing and churn, market entry, due diligence, drug program selection.
 
