@@ -197,3 +197,46 @@ def test_me_shows_credit_left_for_a_paid_plan(run_cli, api, capsys):
 def test_me_trial_shows_no_dollar_figure(run_cli, capsys):
     assert run_cli("me") == 0
     assert "$" not in capsys.readouterr().out
+
+
+def test_runs_lists_one_line_per_run(run_cli, capsys):
+    run_cli("run", PROBLEM)
+    capsys.readouterr()
+    assert run_cli("runs") == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 1
+    assert lines[0].split("\t")[:3] == ["wr_0001", "completed", "6.0"]
+
+
+def test_runs_limit_is_sent_to_the_api(run_cli, api, capsys):
+    for _ in range(3):
+        run_cli("run", PROBLEM)
+    capsys.readouterr()
+    assert run_cli("runs", "--limit", "2") == 0
+    assert len(capsys.readouterr().out.splitlines()) == 2
+    assert api.requests[-1].url.params["limit"] == "2"
+    assert run_cli("runs") == 0
+    assert api.requests[-1].url.params["limit"] == "20"
+
+
+@pytest.mark.parametrize("value", ["0", "101", "-1", "many"])
+def test_runs_limit_outside_1_to_100_is_a_usage_error(run_cli, api, value):
+    sent = len(api.requests)
+    assert run_cli("runs", "--limit", value) == 2
+    assert len(api.requests) == sent  # rejected before any request
+
+
+def test_runs_json_prints_a_json_array(run_cli, capsys):
+    run_cli("run", PROBLEM)
+    run_cli("run", PROBLEM)
+    capsys.readouterr()
+    assert run_cli("runs", "--json", "--limit", "1") == 0
+    runs = json.loads(capsys.readouterr().out)
+    assert [r["id"] for r in runs] == ["wr_0001"]
+    assert set(runs[0]) == {"id", "problem_preview", "status", "best_score", "rounds_done", "created_at",
+                            "elapsed_seconds"}
+
+
+def test_runs_json_with_no_runs_is_an_empty_array(run_cli, capsys):
+    assert run_cli("runs", "--json") == 0
+    assert json.loads(capsys.readouterr().out) == []

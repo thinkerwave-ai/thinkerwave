@@ -79,9 +79,10 @@ class FakeApi:
                               "_body": body}
             return httpx.Response(201, json={"id": rid, "status": "running", "queue_position": None})
         if p == "/runs" and m == "GET":
+            limit = int(req.url.params.get("limit", 20))
             return httpx.Response(200, json=[{"id": r["id"], "problem_preview": r["problem"][:140], "status": r["status"],
                                               "best_score": 6.0, "rounds_done": 2, "created_at": "2026-10-14T10:00:00",
-                                              "elapsed_seconds": 300.0} for r in self.runs.values()])
+                                              "elapsed_seconds": 300.0} for r in list(self.runs.values())[:limit]])
         parts = p.strip("/").split("/")
         if len(parts) < 2 or parts[0] != "runs" or parts[1] not in self.runs:
             return err(404, "not_found", "Not found.")

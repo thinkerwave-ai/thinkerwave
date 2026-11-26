@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `tw runs` takes `--limit N` (1 to 100) and `--json`.
+
 ## 0.1.2 — 2026-10-21
 
 - MCP server publishes instructions (when to use ThinkerWave, how runs work, keep the evidence labels), plus its title, website and version.

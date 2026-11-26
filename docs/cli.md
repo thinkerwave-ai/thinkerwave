@@ -16,7 +16,7 @@ The environment variable wins if both are set.
 | `tw login` | Store an API key. |
 | `tw me` | Your plan and today's usage. |
 | `tw run "problem" [options]` | Start a run. |
-| `tw runs` | Your recent runs. |
+| `tw runs [--limit N] [--json]` | Your recent runs, newest first. |
 | `tw status ID` | One line: status, round, best score, why it stopped. |
 | `tw watch ID` | Follow a run live. |
 | `tw answer ID [--json]` | The best answer so far, with confidence and tagged findings. |
@@ -51,6 +51,17 @@ so far and the best score:
 
 ```
 Round 2 of 6 · working · python ×2, web search ×1 · best 5.2
+```
+
+## `tw runs`
+
+| Option | Meaning |
+|---|---|
+| `--limit N` | How many runs to list, 1 to 100 (default 20). |
+| `--json` | Print a JSON array of the runs (`id`, `problem_preview`, `status`, `best_score`, `rounds_done`, `created_at`, `elapsed_seconds`) instead of text. An empty account prints `[]`. |
+
+```bash
+tw runs --limit 5 --json | jq '.[].id'
 ```
 
 ## Exit codes
