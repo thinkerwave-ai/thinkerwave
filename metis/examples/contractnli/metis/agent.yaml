@@ -1,0 +1,9 @@
+task: >-
+  Each case gives a hypothesis about a non-disclosure agreement and the full text of the agreement.
+  Decide whether the agreement entails the hypothesis, contradicts it, or does not mention it. The
+  answer is exactly one of Entailment, Contradiction or NotMentioned.
+model: openai-compatible/qwen3-235b
+mode: prompt
+instruction_file: instruction.md
+format: free
+scorer: exact

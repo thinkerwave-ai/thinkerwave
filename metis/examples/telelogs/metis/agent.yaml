@@ -1,0 +1,9 @@
+task: >-
+  Each case is a 5G network troubleshooting question: drive-test data showing a throughput drop,
+  and a list of numbered root causes. Pick the one root cause that explains the data. The answer is
+  the identifier of that option exactly as the question gives it (for example C7).
+model: anthropic/claude-haiku-5-5
+mode: prompt
+instruction_file: instruction.md
+format: fixed
+scorer: exact

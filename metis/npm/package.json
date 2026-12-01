@@ -1,0 +1,27 @@
+{
+  "name": "thinkerwave-metis",
+  "version": "0.1.0",
+  "description": "Metis by ThinkerWave: make a cheap model reliable enough to run unattended. Runs the Python CLI through uvx or pipx.",
+  "license": "Apache-2.0",
+  "homepage": "https://thinkerwave.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thinkerwave-ai/thinkerwave.git",
+    "directory": "metis/npm"
+  },
+  "bin": {
+    "metis": "bin/metis.js"
+  },
+  "files": [
+    "bin/metis.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "keywords": ["llm", "agents", "reliability", "evaluation", "metis"]
+}

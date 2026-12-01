@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Metis: label cases</title>
+<style>
+  :root { --bg:#fafafa; --fg:#1a1a1a; --mid:#5c5c5c; --line:#d4d4d4; --panel:#ffffff; --sel:#ececec; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161616; --fg:#eeeeee; --mid:#a3a3a3; --line:#3a3a3a; --panel:#1e1e1e; --sel:#2a2a2a; }
+  }
+  * { box-sizing: border-box; }
+  body { all:unset; display:grid; justify-items:center; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
+  main { width:min(820px,100%); padding:24px 16px 64px; }
+  h1 { all:unset; display:block; font-size:18px; font-weight:600; padding-bottom:4px; }
+  h2 { all:unset; display:block; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--mid); padding:20px 0 6px; }
+  .bar { color:var(--mid); font-size:13px; display:flex; justify-content:space-between; gap:12px; }
+  pre { all:unset; display:block; padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:6px;
+        white-space:pre-wrap; word-break:break-word; font:13px/1.5 ui-monospace, Menlo, monospace; max-height:40vh; overflow:auto; }
+  .tag { color:var(--mid); font-size:12px; font-weight:400; text-transform:none; letter-spacing:0; }
+  textarea { width:100%; min-height:90px; padding:10px; background:var(--panel); color:var(--fg);
+             border:1px solid var(--line); border-radius:6px; font:14px/1.5 ui-monospace, Menlo, monospace; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; padding-top:18px; }
+  button { display:inline-flex; gap:6px; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:6px;
+           padding:8px 12px; font:inherit; cursor:pointer; }
+  button:hover:not(:disabled) { background:var(--sel); }
+  button:disabled { color:var(--mid); cursor:default; }
+  kbd { font:12px ui-monospace, Menlo, monospace; border:1px solid var(--line); border-radius:4px; padding:0 5px; color:var(--mid); }
+  #decision { padding-top:14px; color:var(--mid); font-size:13px; min-height:20px; }
+  #msg { padding-top:14px; font-size:13px; }
+  #err { padding-top:14px; font-size:13px; font-weight:600; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Label cases</h1>
+  <div class="bar"><span id="progress">Loading</span><span id="counts"></span></div>
+  <div id="work" hidden>
+    <h2>Input</h2>
+    <pre id="input"></pre>
+    <div id="agent-wrap"><h2>Agent answer <span class="tag">from your log</span></h2><pre id="agent"></pre></div>
+    <div id="sug-wrap" hidden><h2>Suggested answer <span class="tag">suggested, unconfirmed</span></h2><pre id="sug"></pre></div>
+    <div id="exp-wrap" hidden><h2>Expected answer <span class="tag" id="exp-tag"></span></h2><pre id="exp"></pre></div>
+    <div id="typing" hidden>
+      <h2>Your answer <span class="tag">Enter saves, Esc cancels</span></h2>
+      <textarea id="typed" aria-label="Your answer"></textarea>
+    </div>
+    <div id="decision"></div>
+    <div class="row">
+      <button id="b-confirm"><kbd>1</kbd><span id="b-confirm-label">Confirm</span></button>
+      <button id="b-type"><kbd>2</kbd>Type an answer</button>
+      <button id="b-skip"><kbd>s</kbd>Skip</button>
+      <button id="b-prev"><kbd>p</kbd>Back</button>
+      <button id="b-next"><kbd>Enter</kbd>Next</button>
+      <button id="b-finish"><kbd>f</kbd>Finish and save</button>
+    </div>
+  </div>
+  <div id="msg"></div>
+  <div id="err"></div>
+</main>
+<script nonce="__NONCE__">
+(function () {
+  "use strict";
+  var token = new URLSearchParams(location.search).get("t") || "";
+  try {
+    if (token) { sessionStorage.setItem("metis-t", token); } else { token = sessionStorage.getItem("metis-t") || ""; }
+  } catch (e) { /* storage blocked: a reload will need the full URL again */ }
+  history.replaceState(null, "", location.pathname);
+  var cases = [], decisions = {}, idx = 0, finished = false, typing = false, prelabelled = 0;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function api(method, path, body) {
+    var opt = { method: method, headers: { "X-Metis-Token": token } };
+    if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+    return fetch(path, opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { throw new Error(j.error || ("HTTP " + r.status)); }
+        return j;
+      });
+    });
+  }
+  function setText(id, t) { $(id).textContent = t; }
+  function show(id, on) { $(id).hidden = !on; }
+  function err(e) { setText("err", e ? String(e.message || e) : ""); }
+
+  function counts() {
+    var n = 0, s = 0;
+    Object.keys(decisions).forEach(function (k) { if (decisions[k].action === "skip") { s++; } else { n++; } });
+    setText("counts", "pre-labelled: " + prelabelled + "   " + n + " labelled, " + s + " skipped, "
+      + (cases.length - n - s) + " left");
+  }
+
+  function render() {
+    counts();
+    if (!cases.length) { setText("progress", "No cases to label"); return; }
+    var c = cases[idx], d = decisions[c.id];
+    setText("progress", "Case " + (idx + 1) + " of " + cases.length + "   id " + c.id);
+    setText("input", c.input);
+    show("agent-wrap", c.agent_answer !== null); setText("agent", c.agent_answer || "");
+    show("sug-wrap", c.suggested !== null); setText("sug", c.suggested || "");
+    show("exp-wrap", c.expected !== null); setText("exp", c.expected || "");
+    setText("exp-tag", c.label_source === "correction" ? "from a correction in your log" : "from your source file");
+    var label = c.candidate === "suggested" ? "Confirm the suggested answer"
+      : c.candidate === "expected" ? "Confirm the expected answer"
+      : c.candidate === "agent_answer" ? "Agent answer is right" : "Nothing to confirm";
+    setText("b-confirm-label", label);
+    $("b-confirm").disabled = c.candidate === null;
+    var msg = "Not labelled yet.";
+    if (d) {
+      msg = d.action === "skip" ? "Skipped (will not be saved)."
+        : d.action === "correct" ? "Your answer: " + d.text
+        : "Confirmed (" + d.label_source + "): " + d.text;
+    }
+    setText("decision", msg);
+    typing = false; show("typing", false);
+    $("typed").value = "";
+  }
+
+  function decide(action, text) {
+    var c = cases[idx];
+    return api("POST", "/api/decision", { id: c.id, action: action, text: text }).then(function (r) {
+      decisions[c.id] = r.decision; err(null); render();
+    }).catch(err);
+  }
+  function go(delta) { var j = idx + delta; if (j >= 0 && j < cases.length) { idx = j; err(null); render(); } }
+  function openTyping() {
+    typing = true; show("typing", true);
+    var t = $("typed"); t.value = ""; t.focus();
+  }
+  function finish() {
+    var left = cases.length - Object.keys(decisions).length;
+    if (left > 0 && !window.confirm(left + " case(s) are not labelled and will not be saved. Finish anyway?")) { return; }
+    api("POST", "/api/finish", {}).then(function (r) {
+      finished = true; show("work", false);
+      setText("msg", "Saved " + r.saved + " cases to " + r.path + ". You can close this tab and return to the terminal.");
+      err(null);
+    }).catch(err);
+  }
+
+  $("b-confirm").addEventListener("click", function () { decide("confirm"); });
+  $("b-type").addEventListener("click", openTyping);
+  $("b-skip").addEventListener("click", function () { decide("skip"); });
+  $("b-prev").addEventListener("click", function () { go(-1); });
+  $("b-next").addEventListener("click", function () { go(1); });
+  $("b-finish").addEventListener("click", finish);
+
+  document.addEventListener("keydown", function (e) {
+    if (finished || e.ctrlKey || e.metaKey || e.altKey) { return; }
+    if (typing) {
+      if (e.key === "Escape") { typing = false; show("typing", false); e.preventDefault(); }
+      else if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        var t = $("typed").value;
+        if (t.trim()) { decide("correct", t).then(function () { go(1); }); }
+      }
+      return;
+    }
+    if (e.key === "1") { if (!$("b-confirm").disabled) { decide("confirm"); } }
+    else if (e.key === "2") { e.preventDefault(); openTyping(); }
+    else if (e.key === "s") { decide("skip"); }
+    else if (e.key === "p") { go(-1); }
+    else if (e.key === "Enter") { go(1); }
+    else if (e.key === "f") { finish(); }
+  });
+
+  api("GET", "/api/state").then(function (s) {
+    cases = s.cases; decisions = s.decisions; prelabelled = s.prelabelled || 0; show("work", cases.length > 0); render();
+  }).catch(function (e) { setText("progress", "Could not load cases"); err(e); });
+})();
+</script>
+</body>
+</html>

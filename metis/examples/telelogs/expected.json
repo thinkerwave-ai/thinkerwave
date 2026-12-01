@@ -1,0 +1,12 @@
+{
+  "source": "from the Metis paper (draft, 1 Dec 2026)",
+  "task": "telelogs",
+  "held_out_cases": 360,
+  "model": "Claude Haiku 5.5",
+  "results": {
+    "baseline": {"model": "Claude Haiku 5.5", "right": 197, "wrong": 80, "escalated": 83, "net": 117, "precision": 0.711, "usd_per_1k": 1.49},
+    "metis": {"model": "Claude Haiku 5.5", "right": 286, "wrong": 27, "escalated": 47, "net": 259, "precision": 0.914, "usd_per_1k": 1.98},
+    "opus_5_5_baseline": {"model": "Opus 5.5", "right": 309, "wrong": 51, "net": 258, "precision": 0.858, "usd_per_1k": 26.09},
+    "fable_5_2_baseline": {"model": "Fable 5.2", "right": 331, "wrong": 12, "net": 319, "precision": 0.965, "usd_per_1k": 86.55}
+  }
+}
