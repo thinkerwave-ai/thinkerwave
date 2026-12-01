@@ -1,7 +1,7 @@
 # thinkerwave-metis (npx wrapper)
 
 Runs [Metis by ThinkerWave](https://github.com/thinkerwave-ai/thinkerwave/tree/main/metis), the Python
-command line that makes a cheap model reliable enough to run unattended, without a Python install step:
+command line that measures and improves a cheap model's agent on your labelled cases, without a Python install step:
 
 ```bash
 npx thinkerwave-metis init

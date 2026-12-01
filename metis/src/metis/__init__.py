@@ -3,7 +3,7 @@
 from metis.cases import Case, CaseFileError, load_cases
 from metis.config import AgentConfig, load_config
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["Agent", "AgentConfig", "Case", "CaseFileError", "load_cases", "load_config", "__version__"]
 

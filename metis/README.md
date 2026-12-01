@@ -1,16 +1,19 @@
 # Metis by ThinkerWave
 
-**Make a cheap model reliable enough to run unattended.**
+**Fewer wrong answers from a cheap model's agent, from a few dozen labelled cases.**
 
-Fewer confident wrong answers. Same answer on every run. Escalate, don't guess.
+Measure it, improve its instruction, and prove the change on cases it never saw. Escalate, don't guess.
 
 Metis measures how reliable your AI agent is on your own labelled cases, improves its instructions,
 and proves the improvement on cases it never trained on. Measuring is free and runs on your machine,
 with no account. It works for any agent whose answers you can check: triage, root-cause analysis,
 classification, extraction, contract review, routing, compliance checks.
 
-From the Metis paper (draft, 1 Dec 2026): on a telecom root-cause task, a cheap model with a Metis
-instruction matched a frontier model's net score with about half the wrong answers, at 1/13 of the cost.
+From the Metis paper (Dec 2026): on network fault diagnosis, Claude Haiku with a Metis instruction rose
+from 119 to 260 net on held-out cases and its wrong answers fell from 80 to 27; its net was not
+significantly different from Claude Opus 5.5 at about 1/13 of the cost per case (escalations unpriced).
+It improved two of the five tasks tested. Paper and data: https://thinkmetis.io/paper/ and
+https://github.com/thinkerwave-ai/metis-eval
 See [`examples/`](examples) for the numbers and how to rerun the tasks yourself.
 
 ## Install

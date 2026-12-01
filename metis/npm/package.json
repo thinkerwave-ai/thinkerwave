@@ -1,7 +1,7 @@
 {
   "name": "thinkerwave-metis",
-  "version": "0.1.0",
-  "description": "Metis by ThinkerWave: make a cheap model reliable enough to run unattended. Runs the Python CLI through uvx or pipx.",
+  "version": "0.1.1",
+  "description": "Metis by ThinkerWave: measure, improve and prove your agent's instructions. Runs the Python CLI through uvx or pipx.",
   "license": "Apache-2.0",
   "homepage": "https://thinkerwave.ai",
   "repository": {

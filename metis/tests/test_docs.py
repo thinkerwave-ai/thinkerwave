@@ -94,8 +94,8 @@ def test_explainer_has_the_line():
 
 def test_readme_headline_and_tagline():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "Make a cheap model reliable enough to run unattended." in text
-    assert "Fewer confident wrong answers. Same answer on every run. Escalate, don't guess." in text
+    assert "Fewer wrong answers from a cheap model's agent, from a few dozen labelled cases." in text
+    assert "reliable enough" not in text and "Same answer on every run" not in text
 
 
 def test_docs_name_the_paper_draft():
@@ -217,8 +217,8 @@ def test_explainer_and_readme_numbers_match_expected_json():
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     ratio = round(tele["opus_5_5_baseline"]["usd_per_1k"] / m["usd_per_1k"])
     assert f"1/{ratio} of the cost" in readme
-    assert m["net"] >= tele["opus_5_5_baseline"]["net"] and m["wrong"] < tele["opus_5_5_baseline"]["wrong"]
-    assert "about half the wrong answers" in readme and m["wrong"] / tele["opus_5_5_baseline"]["wrong"] < 0.6
+    assert "not significantly different from Claude Opus 5.5" in readme
+    assert "matched a frontier" not in readme and "half the wrong answers" not in readme
 
 
 def test_telelogs_fetch_drops_the_token_on_a_cross_host_redirect():
