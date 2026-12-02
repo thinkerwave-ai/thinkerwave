@@ -59,6 +59,26 @@ def test_retries_on_429(monkeypatch):
     assert r.text == "ok" and len(calls) == 3 and r.input_tokens is None
 
 
+def test_429_waits_as_long_as_the_provider_asks_then_stops(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    waits = []
+
+    async def sleep(s):
+        waits.append(s)
+
+    use(monkeypatch, lambda req: httpx.Response(429, json={}, headers={"retry-after": "7"}))
+    monkeypatch.setattr(providers, "_sleep", sleep)
+    with pytest.raises(providers.ProviderError, match="--concurrency"):
+        run(providers.call_model("anthropic/m", "s", "u", 10))
+    assert len(waits) == providers.RATE_LIMIT_ATTEMPTS - 1 and all(7 <= w <= 8 for w in waits)
+
+
+def test_429_wait_is_capped_and_ignores_bad_headers():
+    for header, lo, hi in (("100000", 60, 61), ("nan", 2, 3), ("-5", 2, 3), ("soon", 2, 3)):
+        w = providers._rate_limit_wait(httpx.Response(429, headers={"retry-after": header}), 0)
+        assert lo <= w <= hi, header
+
+
 def test_gives_up_after_three(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
     calls = []
@@ -206,3 +226,11 @@ def test_compatible_needs_base_url_env_and_prices_by_model_name(monkeypatch):
         run(providers.call_model("openai-compatible/qwen3-235b", "s", "u", 5))
     reply = providers.ModelReply("x", "end_turn", 1_000_000, 0, "openai-compatible/qwen3-235b")
     assert cost_usd(reply, PRICES) == PRICES["qwen3-235b"][0]
+
+
+def test_prices_match_the_paper():
+    """Verified list prices (paper, Appendix: Prices). 0.1.0 to 0.1.2 had Haiku 5.5 ten times too high."""
+    from metis.prices import PRICES
+
+    assert PRICES["claude-haiku-5-5"] == (0.10, 0.50) and PRICES["claude-opus-5-5"] == (4.0, 20.0)
+    assert PRICES["qwen3-235b"] == (0.36, 1.80) and PRICES["deepseek-v3.2"] == (0.74, 2.22)

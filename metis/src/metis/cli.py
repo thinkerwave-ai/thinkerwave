@@ -29,6 +29,18 @@ def _fail(exc: Exception) -> int:
     return EXIT_USAGE
 
 
+def _at_least_one(text: str) -> int:
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return n
+
+
+def _add_concurrency(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--concurrency", type=_at_least_one, default=10, metavar="N",
+                   help="model calls at once (default 10); lower it if your provider rate-limits you")
+
+
 def _add_check(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("check", help="measure how reliable the agent is on your cases")
     p.add_argument("--k", type=int, default=None, help="runs per case (default 3)")
@@ -38,6 +50,7 @@ def _add_check(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--max-spend", type=float, metavar="USD",
                    help="spend cap in USD, applied separately to the main run and to the --vs run")
     p.add_argument("--max-calls", type=int, metavar="N")
+    _add_concurrency(p)
     p.add_argument("--project", default=".", metavar="DIR")
     p.add_argument("--trust", action="store_true",
                    help="run the project's own Python code without a saved approval (for CI)")
@@ -53,7 +66,7 @@ def _run_check(args: argparse.Namespace) -> int:
         if k < 1:
             raise UsageError("--k must be at least 1")
         report = asyncio.run(check(Path(args.project), k=k, vs=vs, max_spend=args.max_spend,
-                                   max_calls=args.max_calls, ci_trust=args.trust, cases_file=cases,
+                                   max_calls=args.max_calls, concurrency=args.concurrency, ci_trust=args.trust, cases_file=cases,
                                    resume=args.resume))
     except (TrustRequired, *_USAGE_ERRORS) as exc:
         return _fail(exc)
@@ -103,6 +116,7 @@ def _add_compare(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--junit", type=Path, metavar="PATH", help="write JUnit XML here")
     p.add_argument("--max-spend", type=float, metavar="USD", help="spend cap in USD for each variant")
     p.add_argument("--max-calls", type=int, metavar="N", help="call cap for each variant")
+    _add_concurrency(p)
     p.add_argument("--project", default=".", metavar="DIR")
     p.add_argument("--trust", action="store_true",
                    help="run the project's own Python code without a saved approval (for CI)")
@@ -121,7 +135,7 @@ def _run_compare(args: argparse.Namespace) -> int:
             raise UsageError("give --a-instruction/--b-instruction or --a-model/--b-model")
         k, cases = _resumed(args, "compare", ("k", "cases_file"))
         report = asyncio.run(compare(Path(args.project), a, b, k, max_spend=args.max_spend,
-                                     max_calls=args.max_calls, ci_trust=args.trust, cases_file=cases,
+                                     max_calls=args.max_calls, concurrency=args.concurrency, ci_trust=args.trust, cases_file=cases,
                                      resume=args.resume))
     except (TrustRequired, *_USAGE_ERRORS) as exc:
         return _fail(exc)
@@ -379,6 +393,7 @@ def _add_optimise(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--cheap", action="store_true", help="ask the rewriter to keep token use down")
     p.add_argument("--max-spend", type=float, metavar="USD", help="spend cap across the whole run")
     p.add_argument("--max-calls", type=int, metavar="N", help="model call cap across the whole run")
+    _add_concurrency(p)
     p.add_argument("--seed", type=int, default=0, help="split seed (default 0)")
     p.add_argument("--yes", action="store_true", help="do not ask before sending or starting")
     p.add_argument("--project", default=".", metavar="DIR")
@@ -396,7 +411,7 @@ def _run_optimise(args: argparse.Namespace) -> int:
         report = asyncio.run(optimise(
             Path(args.project), generations=args.generations, candidates=args.candidates,
             consistency=args.consistency, ensemble=args.ensemble, redact=args.redact, vs=args.vs,
-            cheap=args.cheap, max_spend=args.max_spend, max_calls=args.max_calls, yes=args.yes, seed=args.seed,
+            cheap=args.cheap, max_spend=args.max_spend, max_calls=args.max_calls, concurrency=args.concurrency, yes=args.yes, seed=args.seed,
             ci_trust=args.trust))
     except HostedError as exc:
         print(f"error: {exc.friendly()}", file=sys.stderr)

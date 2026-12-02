@@ -27,16 +27,17 @@ export ANTHROPIC_API_KEY=...
 metis check --project .
 ```
 
-**What the paper reports** (from the Metis paper (draft, 1 Dec 2026); Claude Haiku 5.5, 360 held-out
+**What the paper reports** (from the Metis paper (December 2026), run 1 of 3; Claude Haiku 5.5, 360 held-out
 cases, in `expected.json`):
 
 | | right | wrong | escalated | net | precision | $ per 1k cases |
 |---|---|---|---|---|---|---|
-| Haiku 5.5, plain instruction | 197 | 80 | 83 | 117 | 0.711 | 1.49 |
-| Haiku 5.5, Metis instruction | 286 | 27 | 47 | 259 | 0.914 | 1.98 |
+| Haiku 5.5, plain instruction | 199 | 80 | 81 | 119 | 0.713 | 1.50 |
+| Haiku 5.5, Metis instruction | 287 | 27 | 46 | 260 | 0.914 | 1.99 |
 | Opus 5.5, plain instruction | 309 | 51 | n/a | 258 | 0.858 | 26.09 |
 | Fable 5.2, plain instruction | 331 | 12 | n/a | 319 | 0.965 | 86.55 |
 
-Net is right minus wrong. Precision is right divided by right plus wrong. These are figures from the
+Runs 2 and 3 of the optimiser scored 243 and 250 net with 54 and 43 wrong; none of the three runs differs
+significantly from Opus 5.5 on net. Net is right minus wrong. Precision is right divided by right plus wrong. These are figures from the
 paper's own held-out split; a different sample of cases will give different numbers. Metis cards from your
 own runs are self-reported.

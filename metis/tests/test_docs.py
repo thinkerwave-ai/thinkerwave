@@ -100,18 +100,18 @@ def test_readme_headline_and_tagline():
 
 def test_docs_name_the_paper_draft():
     for path in (ROOT / "examples" / "telelogs" / "README.md", ROOT / "examples" / "contractnli" / "README.md"):
-        assert "from the Metis paper (draft, 1 Dec 2026)" in path.read_text(encoding="utf-8")
+        assert "from the metis paper (december 2026)" in path.read_text(encoding="utf-8").lower()
 
 
 TELELOGS = {
-    "baseline": dict(right=197, wrong=80, escalated=83, net=117, precision=0.711, usd_per_1k=1.49),
-    "metis": dict(right=286, wrong=27, escalated=47, net=259, precision=0.914, usd_per_1k=1.98),
+    "baseline": dict(right=199, wrong=80, escalated=81, net=119, precision=0.713, usd_per_1k=1.50),
+    "metis": dict(right=287, wrong=27, escalated=46, net=260, precision=0.914, usd_per_1k=1.99),
     "opus_5_5_baseline": dict(right=309, wrong=51, net=258, precision=0.858, usd_per_1k=26.09),
     "fable_5_2_baseline": dict(right=331, wrong=12, net=319, precision=0.965, usd_per_1k=86.55),
 }
 CONTRACTNLI = {
     "baseline": dict(right=268, wrong=92, net=176, precision=0.744, usd_per_1k=1.21),
-    "metis": dict(right=300, wrong=59, net=241, precision=0.836, usd_per_1k=1.58),
+    "metis": dict(right=301, wrong=59, net=242, precision=0.836, usd_per_1k=1.58),
     "opus_5_5_baseline": dict(right=291, wrong=68, net=223, precision=0.811, usd_per_1k=35.59),
     "fable_5_2_baseline": dict(right=304, wrong=56, net=248, precision=0.844, usd_per_1k=72.51),
 }
@@ -120,7 +120,7 @@ CONTRACTNLI = {
 @pytest.mark.parametrize("name,want", [("telelogs", TELELOGS), ("contractnli", CONTRACTNLI)])
 def test_example_expected_numbers_equal_the_paper(name, want):
     data = json.loads((ROOT / "examples" / name / "expected.json").read_text(encoding="utf-8"))
-    assert data["source"] == "from the Metis paper (draft, 1 Dec 2026)"
+    assert data["source"] == "from the Metis paper (December 2026), optimisation run 1 of 3"
     assert data["held_out_cases"] == 360
     got = {k: {f: v for f, v in row.items() if f != "model"} for k, row in data["results"].items()}
     assert got == want

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import random
 from dataclasses import dataclass
 
 import httpx
@@ -11,6 +12,9 @@ import httpx
 _transport: httpx.AsyncBaseTransport | None = None  # tests inject a MockTransport
 _sleep = asyncio.sleep  # tests patch this
 ATTEMPTS = 3
+# A rate limit (429) is the provider saying "slow down", not a failure: wait as long as it asks and try more times.
+RATE_LIMIT_ATTEMPTS = 8
+RATE_LIMIT_MAX_WAIT = 60.0
 TIMEOUT = 300.0
 
 
@@ -77,9 +81,20 @@ def _env(name: str, required: bool = True) -> str | None:
     return val or None
 
 
+def _rate_limit_wait(resp: httpx.Response, tries: int) -> float:
+    """Seconds to wait after a 429: the provider's Retry-After when it is usable, else 2, 4, 8 ... with jitter."""
+    try:
+        asked = float(resp.headers.get("retry-after", ""))
+    except ValueError:
+        asked = 0.0
+    wait = asked if 0 < asked < float("inf") else 2.0 ** (tries + 1)
+    return min(wait, RATE_LIMIT_MAX_WAIT) + random.uniform(0, 1)
+
+
 async def _post(url: str, headers: dict, body: dict) -> dict:
     last = "no response"
-    for attempt in range(ATTEMPTS):
+    attempt = limited = 0
+    while True:
         try:
             async with httpx.AsyncClient(transport=_transport, timeout=TIMEOUT) as client:
                 resp = await client.post(url, headers=headers, json=body)
@@ -97,9 +112,17 @@ async def _post(url: str, headers: dict, body: dict) -> dict:
             if resp.status_code != 429 and resp.status_code < 500:
                 raise ProviderError(f"HTTP {resp.status_code} from {httpx.URL(url).host}: {resp.text[:200]}")
             last = f"HTTP {resp.status_code}"
-        if attempt < ATTEMPTS - 1:
-            await _sleep(2.0**attempt)
-    raise ProviderError(f"{last} from {httpx.URL(url).host} after {ATTEMPTS} attempts")
+            if resp.status_code == 429:
+                limited += 1
+                if limited >= RATE_LIMIT_ATTEMPTS:
+                    raise ProviderError(f"HTTP 429 (rate limit) from {httpx.URL(url).host} after {limited} attempts: "
+                                        "run fewer calls at once with --concurrency, or raise the limit")
+                await _sleep(_rate_limit_wait(resp, limited - 1))
+                continue
+        attempt += 1
+        if attempt >= ATTEMPTS:
+            raise ProviderError(f"{last} from {httpx.URL(url).host} after {ATTEMPTS} attempts")
+        await _sleep(2.0 ** (attempt - 1))
 
 
 def _stop(reason: str | None) -> str:

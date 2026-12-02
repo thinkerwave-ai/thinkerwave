@@ -43,9 +43,10 @@ the card, never as wrong.
 searches for instructions that raise right answers, cut wrong ones, and make the agent escalate rather
 than guess, and proves the result on held-out cases it did not train on.
 
-From the Metis paper (draft, 1 Dec 2026): on TeleLogs with Claude Haiku 5.5, 360 held-out cases, the
-plain instruction gave 197 right, 80 wrong and 83 escalated. The Metis instruction gave 286 right, 27
-wrong and 47 escalated: wrong answers fell by two thirds, and the agent still answered most cases.
+From the Metis paper (December 2026): on TeleLogs with Claude Haiku 5.5, 360 held-out cases, the
+plain instruction gave 199 right, 80 wrong and 81 escalated. The Metis instruction gave 287 right, 27
+wrong and 46 escalated: wrong answers fell by two thirds in that run, and the agent still answered most
+cases. Two more optimisation runs made 54 and 43 wrong answers.
 
 ## What Metis does not promise
 

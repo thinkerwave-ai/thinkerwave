@@ -11,10 +11,10 @@ npx thinkerwave-metis check
 This package contains no code beyond a launcher and has no install scripts. It runs
 
 ```
-uvx --from thinkerwave-metis==0.1.2 metis <your arguments>
+uvx --from thinkerwave-metis==0.1.3 metis <your arguments>
 ```
 
-and, if `uvx` is not installed, `pipx run --spec thinkerwave-metis==0.1.2 metis <your arguments>`. The
+and, if `uvx` is not installed, `pipx run --spec thinkerwave-metis==0.1.3 metis <your arguments>`. The
 Python package version is pinned to the exact version of this npm package. You need
 [uv](https://docs.astral.sh/uv/) (it fetches Python itself) or [pipx](https://pipx.pypa.io/) (which needs Python) on your PATH.
 

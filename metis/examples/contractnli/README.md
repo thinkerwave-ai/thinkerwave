@@ -28,15 +28,15 @@ budget accordingly, and run `metis check --max-spend 5` first.
 metis check --project .
 ```
 
-**What the paper reports** (from the Metis paper (draft, 1 Dec 2026); Qwen3-235B, 360 held-out cases,
+**What the paper reports** (from the Metis paper (December 2026), run 1 of 3; Qwen3-235B, 360 held-out cases,
 in `expected.json`):
 
 | | right | wrong | net | precision | $ per 1k cases |
 |---|---|---|---|---|---|
 | Qwen3-235B, plain instruction | 268 | 92 | 176 | 0.744 | 1.21 |
-| Qwen3-235B, Metis instruction | 300 | 59 | 241 | 0.836 | 1.58 |
+| Qwen3-235B, Metis instruction | 301 | 59 | 242 | 0.836 | 1.58 |
 | Opus 5.5, plain instruction | 291 | 68 | 223 | 0.811 | 35.59 |
 | Fable 5.2, plain instruction | 304 | 56 | 248 | 0.844 | 72.51 |
 
-Net is right minus wrong. Precision is right divided by right plus wrong. A different sample of cases
+Runs 2 and 3 of the optimiser scored 218 and 217 net with 71 wrong each. Net is right minus wrong. Precision is right divided by right plus wrong. A different sample of cases
 will give different numbers. Metis cards from your own runs are self-reported.

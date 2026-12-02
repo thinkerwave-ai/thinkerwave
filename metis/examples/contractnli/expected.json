@@ -1,11 +1,11 @@
 {
-  "source": "from the Metis paper (draft, 1 Dec 2026)",
+  "source": "from the Metis paper (December 2026), optimisation run 1 of 3",
   "task": "contractnli",
   "held_out_cases": 360,
   "model": "Qwen3-235B",
   "results": {
     "baseline": {"model": "Qwen3-235B", "right": 268, "wrong": 92, "net": 176, "precision": 0.744, "usd_per_1k": 1.21},
-    "metis": {"model": "Qwen3-235B", "right": 300, "wrong": 59, "net": 241, "precision": 0.836, "usd_per_1k": 1.58},
+    "metis": {"model": "Qwen3-235B", "right": 301, "wrong": 59, "net": 242, "precision": 0.836, "usd_per_1k": 1.58},
     "opus_5_5_baseline": {"model": "Opus 5.5", "right": 291, "wrong": 68, "net": 223, "precision": 0.811, "usd_per_1k": 35.59},
     "fable_5_2_baseline": {"model": "Fable 5.2", "right": 304, "wrong": 56, "net": 248, "precision": 0.844, "usd_per_1k": 72.51}
   }
