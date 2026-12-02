@@ -4,12 +4,11 @@ import stat
 
 import pytest
 import yaml
-from pydantic import ValidationError
+from metis.errors import UsageError
 
 from metis import cli
 from metis.cases import load_cases
 from metis.config import load_config
-from metis.errors import UsageError
 from metis.init import init_project
 from metis.userconfig import UserConfig, config_path
 
@@ -25,7 +24,7 @@ def test_init_creates_files(tmp_path):
     text = (m / "agent.yaml").read_text()
     assert "REPLACE" in text and yaml.safe_load(text)["task"] == "TODO"
     assert (m / "instruction.md").read_text() == "" and (m / "cases.jsonl").read_text() == ""
-    with pytest.raises(ValidationError):  # the placeholder task must be replaced before anything runs
+    with pytest.raises(UsageError, match="task: TODO"):  # the placeholder task must be replaced before anything runs
         load_config(tmp_path)
 
 

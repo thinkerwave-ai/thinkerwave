@@ -230,3 +230,16 @@ def test_telelogs_fetch_drops_the_token_on_a_cross_host_redirect():
     assert other is not None and other.get_header("Authorization") is None
     same = handler.redirect_request(req, None, 302, "Found", {}, "https://huggingface.co/other")
     assert same.get_header("Authorization") == "Bearer t"
+
+
+def test_readme_works_on_pypi():
+    """PyPI renders README.md alone: relative links are dead there, and npx is not published."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert not re.findall(r"\]\((?!https?://)[^)]+\)", text)
+    assert "npx" not in text and "metis-mcp" in text
+
+
+def test_plain_install_includes_the_mcp_server():
+    """0.1.0 and 0.1.1 shipped a metis-mcp command that crashed because mcp was only an extra."""
+    deps = re.search(r"^dependencies = \[(.*)\]$", (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)
+    assert deps and '"mcp>=' in deps.group(1)

@@ -14,14 +14,13 @@ from 119 to 260 net on held-out cases and its wrong answers fell from 80 to 27; 
 significantly different from Claude Opus 5.5 at about 1/13 of the cost per case (escalations unpriced).
 It improved two of the five tasks tested. Paper and data: https://thinkmetis.io/paper/ and
 https://github.com/thinkerwave-ai/metis-eval
-See [`examples/`](examples) for the numbers and how to rerun the tasks yourself.
+See [`examples/`](https://github.com/thinkerwave-ai/thinkerwave/tree/main/metis/examples) for the numbers and how to rerun the tasks yourself.
 
 ## Install
 
 ```bash
 pip install thinkerwave-metis        # the `metis` command
 pipx run --spec thinkerwave-metis metis --version
-npx thinkerwave-metis --version      # needs uv (it fetches Python itself), or pipx (which needs Python)
 ```
 
 Python 3.10 or newer. Package `thinkerwave-metis`, import `metis`, command `metis`, MCP server `metis-mcp`.
@@ -30,12 +29,21 @@ Python 3.10 or newer. Package `thinkerwave-metis`, import `metis`, command `meti
 
 ```bash
 metis init                 # writes metis/agent.yaml, instruction.md, cases.jsonl
-# edit metis/agent.yaml: say what the agent decides, and pick your model
+# 1. metis/agent.yaml: replace `task: TODO` with what your agent decides, and pick your model
+# 2. metis/instruction.md: write the instruction your agent runs on
+# 3. metis/cases.jsonl: add labelled cases, one per line, e.g.
+#    {"id": "t-001", "input": "Customer cannot log in.", "expected": "high"}
 export ANTHROPIC_API_KEY=...
 metis check                # a reliability card: right, wrong, escalated, consistency, cost
 ```
 
-Full walk-through: [docs/quickstart.md](docs/quickstart.md).
+Full walk-through: [docs/quickstart.md](https://github.com/thinkerwave-ai/thinkerwave/blob/main/metis/docs/quickstart.md).
+
+From Claude Code, Metis runs as a local MCP server:
+
+```bash
+claude mcp add metis -- uvx --from thinkerwave-metis metis-mcp
+```
 
 ## What it does
 
@@ -53,16 +61,16 @@ and it shows you what it will send before the first call.
 ## Your agent, not just a prompt
 
 If your agent is a LangChain graph, an OpenAI Agents SDK app or a service in any language, point
-`agent.yaml` at it and Metis tests the real thing: [docs/endpoint-mode.md](docs/endpoint-mode.md).
+`agent.yaml` at it and Metis tests the real thing: [docs/endpoint-mode.md](https://github.com/thinkerwave-ai/thinkerwave/blob/main/metis/docs/endpoint-mode.md).
 
 ## Docs
 
-- [Quickstart](docs/quickstart.md)
-- [Endpoint mode: bring your own agent](docs/endpoint-mode.md)
-- [Why "same answer" is not "sure answer": what Metis promises](docs/deterministic-vs-consistent.md)
-- [Security and privacy](docs/security.md)
-- [Pricing](docs/pricing.md)
-- [Examples: TeleLogs and ContractNLI](examples)
+- [Quickstart](https://github.com/thinkerwave-ai/thinkerwave/blob/main/metis/docs/quickstart.md)
+- [Endpoint mode: bring your own agent](https://github.com/thinkerwave-ai/thinkerwave/blob/main/metis/docs/endpoint-mode.md)
+- [Why "same answer" is not "sure answer": what Metis promises](https://github.com/thinkerwave-ai/thinkerwave/blob/main/metis/docs/deterministic-vs-consistent.md)
+- [Security and privacy](https://github.com/thinkerwave-ai/thinkerwave/blob/main/metis/docs/security.md)
+- [Pricing](https://github.com/thinkerwave-ai/thinkerwave/blob/main/metis/docs/pricing.md)
+- [Examples: TeleLogs and ContractNLI](https://github.com/thinkerwave-ai/thinkerwave/tree/main/metis/examples)
 
 Cards from your own runs say "self-reported": measured by you, on your own cases.
 

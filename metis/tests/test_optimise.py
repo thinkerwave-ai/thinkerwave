@@ -311,7 +311,7 @@ def test_ensemble_not_in_plan_is_friendly(tmp_path, monkeypatch, capsys):
     code = main(["optimise", "--ensemble", "3", "--yes", "--project", str(proj)])
     err = capsys.readouterr().err
     assert code == 2
-    assert "starter" in err and "https://thinkerwave.ai/pricing" in err
+    assert "starter" in err and "https://thinkmetis.io/pricing" in err
     assert client.opened == [] and client.closed == [] and client.rewrites == []
 
 
@@ -338,7 +338,7 @@ def test_402_message(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(opt_mod, "HostedClient", lambda: client)
     code = main(["optimise", "--yes", "--project", str(proj)])
     err = capsys.readouterr().err
-    assert code == 2 and "starter" in err and "https://thinkerwave.ai/pricing" in err
+    assert code == 2 and "starter" in err and "https://thinkmetis.io/pricing" in err
     assert client.closed == []
 
 

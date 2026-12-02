@@ -18,5 +18,5 @@ the budget you set. We never bill by token or by case. Rewrites run on ThinkerWa
 in the run price. The model calls Metis makes to test your agent go to your provider on your key, so
 set `--max-spend` and read the estimate that `metis optimise` prints before it starts.
 
-Prices are in US dollars, exclude tax, and are listed on https://thinkerwave.ai/pricing, which is the
+Prices are in US dollars, exclude tax, and are listed on https://thinkmetis.io/pricing, which is the
 authority if it differs from this page.

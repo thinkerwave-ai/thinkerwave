@@ -19,7 +19,8 @@ from metis.scoring import Summary
 from metis.userconfig import UserConfig
 
 DEFAULT_BASE = "https://api.thinkerwave.ai"
-PRICING_URL = "https://thinkerwave.ai/pricing"
+PRICING_URL = "https://thinkmetis.io/pricing"
+PILOT_URL = "https://thinkmetis.io/pilot"
 PREFIX = "/api/v1/metis"
 TIMEOUT = httpx.Timeout(30.0, read=900.0)  # a rewrite can take minutes
 MAX_INSTRUCTION = 12000
@@ -144,7 +145,11 @@ class HostedError(Exception):
         plan = plan or self.plan
         plan_txt = f" ({plan})" if plan else ""
         if self.status == 401:
-            return "Your Metis API key was not accepted. Run `metis login` to set it."
+            if self.code == "no_key":
+                return (f"metis optimise needs a Metis API key, and it is in pilot: request access at {PILOT_URL}, "
+                        "then run `metis login`.")
+            return (f"Your Metis API key was not accepted. metis optimise is in pilot: request access at {PILOT_URL}, "
+                    "then run `metis login`.")
         if self.status == 402 and plan == "pilot":
             return f"No runs left in your pilot grant ({self.code}); contact ThinkerWave."
         if self.status == 402:

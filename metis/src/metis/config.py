@@ -8,6 +8,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from metis.errors import UsageError
 from metis.projectfiles import plain_name_problem
 from metis.providers import url_in_model_problem
 
@@ -52,4 +53,9 @@ def load_config(project_dir: Path) -> AgentConfig:
     """Read ``<project_dir>/metis/agent.yaml``."""
     path = Path(project_dir) / "metis" / "agent.yaml"
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if isinstance(data, dict) and str(data.get("task") or "").strip() == "TODO":
+        raise UsageError(
+            "metis/agent.yaml: replace the `task: TODO` line with one or two sentences saying what your agent "
+            "decides, e.g. task: Classify each support ticket as low, normal or high priority."
+        )
     return AgentConfig.model_validate(data)

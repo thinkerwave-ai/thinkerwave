@@ -82,7 +82,7 @@ def test_error_body_parsed(monkeypatch):
         asyncio.run(HostedClient("k").usage())
     assert (e.value.status, e.value.code) == (402, "limit_reached")
     msg = e.value.friendly("starter")
-    assert "starter" in msg and "https://thinkerwave.ai/pricing" in msg
+    assert "starter" in msg and "https://thinkmetis.io/pricing" in msg
 
 
 def test_network_error_is_status_0(monkeypatch):

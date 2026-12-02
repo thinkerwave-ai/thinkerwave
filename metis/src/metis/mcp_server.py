@@ -126,7 +126,7 @@ def build_server(project_root: Path | str | None = None, *, client_factory: Call
                  now: Callable[[], float] = time.monotonic) -> MCPServer:
     root = Path(os.path.realpath(project_root or os.environ.get("METIS_PROJECT_DIR") or os.getcwd()))
     make_client = client_factory or HostedClient
-    mcp = MCPServer("metis", title="Metis by ThinkerWave", website_url="https://thinkerwave.ai",
+    mcp = MCPServer("metis", title="Metis by ThinkerWave", website_url="https://thinkmetis.io",
                     version=__version__, instructions=INSTRUCTIONS)
     estimates: dict[str, _Estimate] = {}
     opt_runs: dict[str, _OptRun] = {}

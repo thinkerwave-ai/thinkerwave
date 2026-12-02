@@ -9,7 +9,6 @@ pip install thinkerwave-metis
 metis --version
 ```
 
-`npx thinkerwave-metis --version` runs the same program through `uvx` (uv fetches Python for you if needed) or `pipx` (which needs Python already installed).
 
 ## 2. Make a project
 

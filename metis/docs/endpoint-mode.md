@@ -49,7 +49,7 @@ gone by then. Top-level imports, installed packages and the standard library all
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage, SystemMessage
 
-llm = ChatAnthropic(model="claude-haiku-5-5", temperature=0)
+llm = ChatAnthropic(model="claude-haiku-5-5")
 
 
 def answer(instruction: str, case_input):
