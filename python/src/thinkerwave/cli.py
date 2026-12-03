@@ -41,6 +41,17 @@ def _default_factory(key: Optional[str] = None) -> Client:
     return Client(api_key=key)
 
 
+def _limit(value: str) -> int:
+    """`--limit` for `tw runs`: the API accepts 1 to 100."""
+    try:
+        n = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid integer: {value!r}") from None
+    if not 1 <= n <= 100:
+        raise argparse.ArgumentTypeError("must be between 1 and 100")
+    return n
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tw", description="Run ThinkerWave from the terminal.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -65,7 +76,9 @@ def _parser() -> argparse.ArgumentParser:
     g.add_argument("id")
     g.add_argument("path")
     g.add_argument("-o", "--output", default=None)
-    sub.add_parser("runs", help="your recent runs")
+    ls = sub.add_parser("runs", help="your recent runs")
+    ls.add_argument("--limit", type=_limit, default=20, metavar="N", help="how many runs to list, 1 to 100 (default 20)")
+    ls.add_argument("--json", action="store_true", help="print the runs as a JSON array")
     return p
 
 
@@ -204,7 +217,11 @@ def _dispatch(tw: Client, args: argparse.Namespace) -> int:
         tw.runs.stop(args.id)
         print("Stopping.")
     elif args.cmd == "runs":
-        for r in tw.runs.list():
+        runs = tw.runs.list(args.limit)
+        if args.json:
+            print(json.dumps([r.model_dump() for r in runs], indent=2))
+            return EXIT_OK
+        for r in runs:
             print(f"{r.id}\t{r.status}\t{r.best_score:.1f}\t{r.problem_preview[:60]}")
     return EXIT_OK
 
