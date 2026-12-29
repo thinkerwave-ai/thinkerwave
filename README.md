@@ -1,5 +1,7 @@
 # ThinkerWave
 
+English | [日本語](README.ja.md)
+
 [![PyPI](https://img.shields.io/pypi/v/thinkerwave)](https://pypi.org/project/thinkerwave/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://pypi.org/project/thinkerwave/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
